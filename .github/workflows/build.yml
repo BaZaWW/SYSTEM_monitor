@@ -1,0 +1,39 @@
+name: Build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        shell: cmd
+        run: build.bat nopause
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SystemMonitor
+          path: dist/SystemMonitor.zip
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            # релиз уже создан вручную на сайте: просто прикрепляем архив
+            gh release upload "$TAG" dist/SystemMonitor.zip --clobber
+          else
+            gh release create "$TAG" dist/SystemMonitor.zip --title "System Monitor $TAG" --generate-notes
+          fi

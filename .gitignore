@@ -1,0 +1,10 @@
+# результаты сборки
+bin/
+dist/
+lib/
+lhm_tmp/
+lhm.zip
+*.exe
+*.dll
+*.pdb
+*.zip
