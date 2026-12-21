@@ -1,9 +1,18 @@
 Copyright (c) 2026 BaZaWW. All rights reserved.
 
+SOURCE CODE
 The source code and other materials in this repository are published for
 viewing only. No permission is granted to use, copy, modify, merge, publish,
 distribute, sublicense, sell, or create derivative works from the code or any
 part of it without prior written permission from the copyright holder.
 
+COMPILED APPLICATION
+The compiled application (SystemMonitor.exe and the files distributed together
+with it in the official releases of this repository) may be downloaded and used
+free of charge for personal, non-commercial purposes. This permission does not
+include redistribution, modification, decompilation, reverse engineering, or
+any use of the source code.
+
+THIRD-PARTY COMPONENTS
 Third-party components (see THIRD_PARTY_NOTICES.md) remain under their own
 licenses.
