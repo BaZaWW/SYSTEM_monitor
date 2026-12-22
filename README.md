@@ -1,114 +1,118 @@
 # System Monitor
 
-**Русский** · [English](README.en.md)
+**English** · [Русский](README.ru.md)
 
 [![Release](https://img.shields.io/github/v/release/BaZaWW/SYSTEM_monitor?label=release&color=3ddc97)](https://github.com/BaZaWW/SYSTEM_monitor/releases/latest)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-4dabf7)
 ![License](https://img.shields.io/badge/license-All%20rights%20reserved-lightgrey)
 
-Лёгкая программа для Windows: показывает температуру процессора и видеокарты, загрузку памяти, частоту, диск, батарею и
-список процессов, которые больше всего нагружают компьютер. Тёмный интерфейс, значок в трее, мини-окно поверх всех окон.
-Устанавливать не нужно: распаковали и запустили.
+A lightweight Windows utility that shows CPU and GPU temperature, memory usage, CPU clock, disk, battery and the
+processes that load your computer the most. Dark UI, tray icon, and an always-on-top mini window.
+No installation needed: unzip and run. The interface is available in **English and Russian**.
 
-**[⬇ Скачать SystemMonitor.zip](https://github.com/BaZaWW/SYSTEM_monitor/releases/latest/download/SystemMonitor.zip)** · [Все релизы](https://github.com/BaZaWW/SYSTEM_monitor/releases)
+**[⬇ Download SystemMonitor.zip](https://github.com/BaZaWW/SYSTEM_monitor/releases/latest/download/SystemMonitor.zip)** · [All releases](https://github.com/BaZaWW/SYSTEM_monitor/releases)
 
-![Главное окно](docs/screenshots/main.png)
+![Main window](docs/screenshots/en/main.png)
 
-<sub>Значения на скриншотах примерные: так выглядит интерфейс.</sub>
+<sub>The values in the screenshots are sample data: they only show how the interface looks.</sub>
 
-## Быстрый старт
+## Quick start
 
-1. **Скачайте** архив по ссылке выше и распакуйте в любую папку.
-2. **Один раз** запустите `Установить_драйвер.bat`. Он ставит драйвер PawnIO, который нужен для чтения температуры
-   процессора. После установки лучше перезагрузить компьютер.
-3. **Запустите** `SystemMonitor.exe` и подтвердите запрос прав администратора.
+1. **Download** the archive using the link above and unzip it to any folder.
+2. **Once**, run `Install_driver.bat`. It installs the PawnIO driver, which is required to read CPU temperature.
+   Rebooting afterwards is recommended.
+3. **Run** `SystemMonitor.exe` and confirm the administrator prompt.
 
-> Требования: Windows 10 или 11. Дополнительно ничего ставить не нужно (.NET Framework 4.7.2 входит в Windows).
+> Requirements: Windows 10 or 11. Nothing else to install (.NET Framework 4.7.2 is part of Windows).
 
-## Что умеет
+## Features
 
-Каждую карточку можно включить или выключить в настройках (кнопка в правом верхнем углу). Выбор запоминается.
+Every card can be turned on or off in the settings (the button in the top-right corner). Your choice is remembered.
 
-| Карточка | Что показывает | По умолчанию |
+| Card | What it shows | Default |
 |---|---|:---:|
-| Процессор | температура | вкл. |
-| Память | процент занятой памяти и объём в ГБ | вкл. |
-| Частота и мощность | частота процессора (ГГц) и мощность (Вт) | вкл. |
-| Диск | температура и процент занятого места | вкл. |
-| Топ-5 процессов | кто больше всех грузит процессор или память | вкл. |
-| Видеокарта | температура и загрузка | выкл. |
-| Вентилятор | обороты | выкл. |
-| Батарея | заряд и состояние: «Заряжается», «Работает от батареи», сколько осталось | выкл. |
+| CPU | temperature | on |
+| Memory | used memory, percent and GB | on |
+| Clock and power | CPU clock (GHz) and power (W) | on |
+| Disk | temperature and used space | on |
+| Top 5 processes | what loads the CPU or memory the most | on |
+| GPU | temperature and load | off |
+| Fan | speed (RPM) | off |
+| Battery | charge and state: charging, on battery, time left | off |
 
-**Значок в трее.** На значке видна температура процессора. При наведении появляется подсказка: процессор, видеокарта
-(если читается), память, частота. Если свернуть окно, программа уходит в трей.
+**Tray icon.** The icon shows the CPU temperature. Hover over it to see a tooltip with CPU, GPU (if readable), memory
+and clock. Minimizing the window sends the app to the tray.
 
-**Мини-окно.** Маленькая плашка поверх всех окон с температурой процессора и видеокарты и загрузкой памяти.
-Включается в настройках или в меню значка в трее. Перетаскивается мышкой, положение запоминается.
-Двойной щелчок открывает главное окно, правый щелчок вызывает меню.
+**Mini window.** A small always-on-top plate with CPU and GPU temperature and memory usage. Turn it on in the settings or
+from the tray menu. Drag it anywhere, its position is remembered. Double-click opens the main window, right-click opens
+a menu.
 
-**Экономный режим.** Пока окно свёрнуто в трей, программа опрашивает только процессор и память и работает с пониженным
-приоритетом. Диск и список процессов опрашиваются реже.
+**Languages.** English and Russian. By default the language follows Windows; change it in the settings
+(Language: Auto, English, Русский).
 
-## Скриншоты
+**Economy mode.** While the window is minimized to the tray, the app reads only the CPU and memory and runs at a lower
+priority. Disk and the process list are polled less often.
 
-| Настройки | Топ процессов | Мини-окно |
+## Screenshots
+
+| Settings | Top processes | Mini window |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/settings.png" width="260"> | <img src="docs/screenshots/processes-memory.png" width="260"> | <img src="docs/screenshots/mini-window.png" width="260"> |
+| <img src="docs/screenshots/en/settings.png" width="260"> | <img src="docs/screenshots/en/processes-memory.png" width="260"> | <img src="docs/screenshots/en/mini-window.png" width="260"> |
 
-## Частые вопросы
+## FAQ
 
 <details>
-<summary><b>Температура процессора показывает 0 °C или прочерк</b></summary>
+<summary><b>CPU temperature shows 0 °C or a dash</b></summary>
 
-Для процессоров AMD нужен драйвер PawnIO. Запустите `Установить_драйвер.bat` (он ставит драйвер через winget), затем
-перезагрузите компьютер и запустите программу снова. Если winget недоступен, скачайте установщик вручную:
+AMD processors need the PawnIO driver. Run `Install_driver.bat` (it installs the driver via winget), reboot, and start
+the app again. If winget is not available, download the installer manually:
 https://github.com/namazso/PawnIO.Setup/releases/latest
 </details>
 
 <details>
-<summary><b>Зачем нужны права администратора?</b></summary>
+<summary><b>Why does it need administrator rights?</b></summary>
 
-Температуру и другие показания программа читает через драйвер, а доступ к нему возможен только с правами администратора.
-Без них датчики не работают.
+Temperatures and other readings are read through a driver, and access to it requires administrator rights.
+Without them the sensors do not work.
 </details>
 
 <details>
-<summary><b>Windows SmartScreen предупреждает о неизвестном приложении</b></summary>
+<summary><b>Windows SmartScreen warns about an unknown app</b></summary>
 
-У файла нет платной цифровой подписи, поэтому Windows осторожничает. Нажмите «Подробнее» и «Выполнить в любом случае».
+The file is not signed with a paid code-signing certificate, so Windows is cautious. Click "More info", then "Run anyway".
 </details>
 
 <details>
-<summary><b>Нет температуры видеокарты или вентилятора</b></summary>
+<summary><b>No GPU or fan readings</b></summary>
 
-Набор датчиков зависит от железа. У встроенной графики температура часто недоступна, а у ноутбуков вентилятор
-обычно не отдаёт обороты. В таких карточках будет прочерк или «Нет данных». Видеокарта опрашивается, только когда
-включена её карточка или мини-окно.
+Available sensors depend on your hardware. Integrated graphics often have no temperature sensor, and laptops usually do
+not expose fan speed. Such cards will show a dash or "No data". The GPU is polled only while its card or the mini window
+is enabled.
 </details>
 
 <details>
-<summary><b>Где хранятся настройки и как удалить программу?</b></summary>
+<summary><b>Where are the settings stored, and how do I uninstall?</b></summary>
 
-Настройки лежат в `%APPDATA%\SystemMonitor\settings.ini`. Чтобы удалить программу, закройте её и удалите папку с файлами
-и (по желанию) папку настроек. Драйвер PawnIO ставится отдельно, его можно удалить через список установленных приложений
-Windows.
+Settings are stored in `%APPDATA%\SystemMonitor\settings.ini`. To uninstall, close the app and delete its folder and
+(optionally) the settings folder. The PawnIO driver is installed separately and can be removed from the list of installed
+apps in Windows.
 </details>
 
 <details>
-<summary><b>Сколько ресурсов потребляет программа?</b></summary>
+<summary><b>How much does it use?</b></summary>
 
-Программа рассчитана на постоянную работу в фоне: анимация работает только пока что-то движется, диск и список процессов
-опрашиваются редко, а в трее читается минимум данных. Точную нагрузку на вашем компьютере покажет Диспетчер задач.
+The app is designed to run in the background all day: animation runs only while something is moving, disk and the
+process list are polled rarely, and the tray mode reads the bare minimum. Task Manager will show the exact load on your
+machine.
 </details>
 
-## Для разработчиков
+## For developers
 
 <details>
-<summary>Сборка из исходников</summary>
+<summary>Building from source</summary>
 
-Исходный код опубликован для ознакомления, для любого другого использования нужно письменное разрешение автора
-(см. [Лицензия](#лицензия)). Сборка требует только Windows (компилятор `csc.exe` входит в .NET Framework) и интернета:
+The source code is published for viewing only; any other use requires the author's written permission
+(see [License](#license)). Building needs only Windows (`csc.exe` ships with .NET Framework) and internet access:
 
 ```bat
 git clone https://github.com/BaZaWW/SYSTEM_monitor.git
@@ -116,19 +120,19 @@ cd SYSTEM_monitor
 build.bat
 ```
 
-Скрипт скачивает LibreHardwareMonitor v0.9.6, компилирует `src/App.cs` и собирает `dist\SystemMonitor.zip`.
+The script downloads LibreHardwareMonitor v0.9.6, compiles `src/App.cs` and produces `dist\SystemMonitor.zip`.
 
-**Автоматические релизы.** В репозитории есть workflow GitHub Actions: после `git tag v1.0.1` и `git push origin v1.0.1`
-сборка запускается на GitHub, а архив появляется в разделе Releases.
+**Automated releases.** The repository has a GitHub Actions workflow: after `git tag v1.1.1` and
+`git push origin v1.1.1` the build runs on GitHub and the archive appears under Releases.
 </details>
 
-## Лицензия
+## License
 
-Все права защищены (All rights reserved). Исходный код опубликован для ознакомления: использовать, копировать, изменять
-и распространять его без письменного разрешения автора нельзя. Готовой программой из раздела Releases можно бесплатно
-пользоваться в личных целях. Подробности в [LICENSE](LICENSE). Сторонние компоненты используются на условиях их
-собственных лицензий ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
+All rights reserved. The source code is published for viewing only: you may not use, copy, modify or distribute it
+without the author's written permission. The compiled application from Releases may be used free of charge for
+personal, non-commercial purposes. See [LICENSE](LICENSE). Third-party components remain under their own licenses
+([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
 
-## Благодарности
+## Credits
 
-Показания датчиков читает [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (MPL-2.0).
+Sensor data is read with [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (MPL-2.0).

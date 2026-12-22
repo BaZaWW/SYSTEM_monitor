@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -18,6 +19,97 @@ using System.Windows.Forms;
 
 namespace SystemMonitor
 {
+    // ───────────────────────── язык ─────────────────────────
+    static class L
+    {
+        public static string Lang = "en";
+
+        static readonly Dictionary<string, string[]> D = new Dictionary<string, string[]>
+        {
+            { "nodata", new[] { "No data", "Нет данных" } },
+            { "sensors.fail", new[] { "Could not start sensors: {0}", "Не удалось запустить датчики: {0}" } },
+            { "status.ok", new[] { "Sensors are working", "Датчики работают" } },
+            { "status.nocpu", new[] { "No CPU temperature: install the PawnIO driver (Install_driver.bat)", "Нет температуры CPU: установите драйвер PawnIO (Install_driver.bat)" } },
+            { "hint.none", new[] { "No cards enabled.\nOpen settings in the top-right corner.", "Нет включённых карточек.\nОткройте настройки в правом верхнем углу." } },
+
+            { "title.cpu", new[] { "CPU", "ПРОЦЕССОР" } },
+            { "title.ram", new[] { "MEMORY", "ПАМЯТЬ" } },
+            { "title.freq", new[] { "CPU CLOCK", "ЧАСТОТА CPU" } },
+            { "title.gpu", new[] { "GPU", "ВИДЕОКАРТА" } },
+            { "title.disk", new[] { "DISK", "ДИСК" } },
+            { "title.fan", new[] { "FAN", "ВЕНТИЛЯТОР" } },
+            { "title.batt", new[] { "BATTERY", "БАТАРЕЯ" } },
+            { "unit.ram", new[] { "% USED", "% ЗАНЯТО" } },
+            { "unit.freq", new[] { "GHz", "ГГц" } },
+            { "unit.fan", new[] { "RPM", "об/мин" } },
+            { "unit.batt", new[] { "% CHARGE", "% ЗАРЯДА" } },
+            { "gb", new[] { "GB", "ГБ" } },
+            { "mb", new[] { "MB", "МБ" } },
+            { "ghz", new[] { "GHz", "ГГц" } },
+
+            { "sub.power", new[] { "CPU power: {0:0.0} W", "Мощность процессора: {0:0.0} Вт" } },
+            { "sub.power.none", new[] { "CPU power: no data", "Мощность процессора: нет данных" } },
+            { "sub.load", new[] { "Load: {0} %", "Загрузка: {0} %" } },
+            { "sub.used", new[] { "Used: {0} %", "Занято: {0} %" } },
+            { "sub.fan.none", new[] { "Fan sensor not found", "Датчик вентилятора не найден" } },
+
+            { "batt.none", new[] { "No battery detected", "Батарея не обнаружена" } },
+            { "batt.nodata", new[] { "No charge data", "Нет данных о заряде" } },
+            { "batt.charging", new[] { "Charging", "Заряжается" } },
+            { "batt.full", new[] { "Fully charged", "Полностью заряжена" } },
+            { "batt.plugged", new[] { "Plugged in", "Подключено к сети" } },
+            { "batt.onbatt", new[] { "On battery", "Работает от батареи" } },
+            { "batt.left", new[] { " · {0} h {1:00} min left", " · осталось {0} ч {1:00} мин" } },
+            { "batt.err", new[] { "No battery data", "Нет данных о батарее" } },
+
+            { "proc.title", new[] { "TOP PROCESSES", "ТОП ПРОЦЕССОВ" } },
+            { "proc.tab.mem", new[] { "MEMORY", "ПАМЯТЬ" } },
+            { "proc.wait", new[] { "Collecting data…", "Собираю данные…" } },
+
+            { "tray.open", new[] { "Open", "Открыть" } },
+            { "tray.mini", new[] { "Mini window", "Мини-окно" } },
+            { "tray.exit", new[] { "Exit", "Выход" } },
+            { "mini.open", new[] { "Open main window", "Открыть главное окно" } },
+            { "mini.close", new[] { "Close mini window", "Закрыть мини-окно" } },
+
+            { "set.title", new[] { "SETTINGS", "НАСТРОЙКИ" } },
+            { "set.head1", new[] { "SHOW CARDS", "ПОКАЗЫВАТЬ КАРТОЧКИ" } },
+            { "set.head2", new[] { "OTHER", "ПРОЧЕЕ" } },
+            { "set.lang", new[] { "Language", "Язык" } },
+            { "lang.auto", new[] { "Auto", "Авто" } },
+            { "set.Cpu", new[] { "CPU: temperature", "Процессор: температура" } },
+            { "set.Ram", new[] { "Memory", "Память" } },
+            { "set.Freq", new[] { "CPU clock and power", "Частота и мощность CPU" } },
+            { "set.Gpu", new[] { "GPU: temperature and load", "Видеокарта: температура и нагрузка" } },
+            { "set.Disk", new[] { "Disk: temperature", "Диск: температура" } },
+            { "set.Fan", new[] { "Fan", "Вентилятор" } },
+            { "set.Battery", new[] { "Battery and charging", "Батарея и зарядка" } },
+            { "set.Procs", new[] { "Top 5 processes", "Топ-5 процессов" } },
+            { "set.Tray", new[] { "Tray icon", "Значок в трее" } },
+            { "set.TopMost", new[] { "Always on top", "Поверх всех окон" } },
+            { "set.Mini", new[] { "Mini window: CPU, GPU, RAM", "Мини-окно: CPU, GPU, RAM" } },
+        };
+
+        public static string T(string key)
+        {
+            string[] v;
+            if (!D.TryGetValue(key, out v)) return key;
+            return v[Lang == "ru" ? 1 : 0];
+        }
+
+        // setting: "auto" (по языку Windows), "en" или "ru"
+        public static void Set(string setting)
+        {
+            string lang = setting;
+            if (lang != "en" && lang != "ru")
+                lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ru" ? "ru" : "en";
+            Lang = lang;
+            var ci = new CultureInfo(lang == "ru" ? "ru-RU" : "en-US");
+            CultureInfo.DefaultThreadCurrentCulture = ci;
+            Thread.CurrentThread.CurrentCulture = ci;
+        }
+    }
+
     // ───────────────────────── палитра ─────────────────────────
     static class Theme
     {
@@ -81,6 +173,7 @@ namespace SystemMonitor
         public bool Cpu = true, Ram = true, Freq = true, Gpu = false, Disk = true, Fan = false,
                     Battery = false, Procs = true, Tray = true, TopMost = false, Mini = false;
         public int MiniX = -1, MiniY = -1;
+        public string Lang = "auto";
 
         static string FilePath()
         {
@@ -141,6 +234,7 @@ namespace SystemMonitor
                         string k = line.Substring(0, i).Trim(), v = line.Substring(i + 1).Trim();
                         if (k == "MiniX") int.TryParse(v, out s.MiniX);
                         else if (k == "MiniY") int.TryParse(v, out s.MiniY);
+                        else if (k == "Lang") s.Lang = v;
                         else s.Set(k, v == "1");
                     }
             }
@@ -157,6 +251,7 @@ namespace SystemMonitor
                 foreach (var k in Keys) lines.Add(k + "=" + (Get(k) ? "1" : "0"));
                 lines.Add("MiniX=" + MiniX);
                 lines.Add("MiniY=" + MiniY);
+                lines.Add("Lang=" + Lang);
                 File.WriteAllLines(FilePath(), lines.ToArray());
             }
             catch (Exception) { }
@@ -171,7 +266,8 @@ namespace SystemMonitor
         public float? DiskTemp, DiskUsed;
         public float? FanRpm;
         public float? BattPercent;
-        public string CpuName = "", GpuName = "", DiskName = "", FanName = "", BattState = "";
+        public string CpuName = "", GpuName = "", DiskName = "", FanName = "";
+        public int BattKind, BattRemainSec;
         public float RamPercent, RamUsedGb, RamTotalGb;
     }
 
@@ -203,7 +299,7 @@ namespace SystemMonitor
         public SensorReader()
         {
             try { Open(); Ok = true; }
-            catch (Exception e) { Error = "Не удалось запустить датчики: " + e.GetType().Name; }
+            catch (Exception e) { Error = e.GetType().Name; }
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -303,28 +399,17 @@ namespace SystemMonitor
             {
                 var ps = SystemInformation.PowerStatus;
                 var cs = ps.BatteryChargeStatus;
-                if ((cs & BatteryChargeStatus.NoSystemBattery) != 0 || cs == BatteryChargeStatus.Unknown)
-                {
-                    s.BattState = "Батарея не обнаружена";
-                    return;
-                }
+                if ((cs & BatteryChargeStatus.NoSystemBattery) != 0 || cs == BatteryChargeStatus.Unknown) { s.BattKind = 1; return; }
                 float p = ps.BatteryLifePercent;
-                if (p > 1f) { s.BattState = "Нет данных о заряде"; return; }
+                if (p > 1f) { s.BattKind = 2; return; }
                 s.BattPercent = p * 100f;
                 bool charging = (cs & BatteryChargeStatus.Charging) != 0;
                 bool plugged = ps.PowerLineStatus == PowerLineStatus.Online;
-                string st;
-                if (charging) st = "Заряжается";
-                else if (plugged) st = s.BattPercent >= 99f ? "Полностью заряжена" : "Подключено к сети";
-                else
-                {
-                    st = "Работает от батареи";
-                    int sec = ps.BatteryLifeRemaining;
-                    if (sec > 0) st += string.Format(" · осталось {0} ч {1:00} мин", sec / 3600, (sec % 3600) / 60);
-                }
-                s.BattState = st;
+                if (charging) s.BattKind = 3;
+                else if (plugged) s.BattKind = s.BattPercent >= 99f ? 4 : 5;
+                else { s.BattKind = 6; s.BattRemainSec = ps.BatteryLifeRemaining; }
             }
-            catch (Exception) { s.BattState = "Нет данных о батарее"; }
+            catch (Exception) { s.BattKind = 7; }
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -518,7 +603,7 @@ namespace SystemMonitor
                 float titleW = g.MeasureString(Title, fTitle).Width;
                 using (var br = new SolidBrush(Theme.Soft))
                     g.DrawString(Title, fTitle, br, pad, 13 * u, near);
-                string sub = string.IsNullOrEmpty(Subtitle) ? "Нет данных" : Subtitle;
+                string sub = string.IsNullOrEmpty(Subtitle) ? L.T("nodata") : Subtitle;
                 float sx = pad + titleW + 14 * u;
                 using (var br = new SolidBrush(Theme.Muted))
                     g.DrawString(sub, fSub, br, new RectangleF(sx, 13.5f * u, Width - pad - sx, 18 * u), far);
@@ -628,6 +713,56 @@ namespace SystemMonitor
                 FormatFlags = StringFormatFlags.NoWrap
             })
                 g.DrawString(Label, f, br, new RectangleF(0, 0, Width - w - 10, h), sf);
+        }
+    }
+
+    // ───────────────────────── выбор из нескольких вариантов ─────────────────────────
+    class SegmentedControl : Control
+    {
+        public string[] Items = new string[0];
+        public int Index;
+        public event EventHandler IndexChanged;
+
+        public SegmentedControl()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint |
+                     ControlStyles.OptimizedDoubleBuffer, true);
+            BackColor = Theme.Bg;
+            Cursor = Cursors.Hand;
+        }
+
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
+            base.OnMouseClick(e);
+            int n = Items.Length;
+            if (n == 0) return;
+            int i = Math.Max(0, Math.Min(n - 1, (int)(e.X / (Width / (float)n))));
+            if (i == Index) return;
+            Index = i;
+            Invalidate();
+            if (IndexChanged != null) IndexChanged(this, EventArgs.Empty);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
+            g.Clear(Theme.Bg);
+            int n = Items.Length;
+            if (n == 0) return;
+            float h = Height - 1, w = Width - 1, seg = w / n;
+            using (var path = GaugeCard.RoundRect(new RectangleF(0, 0, w, h), h / 2))
+            using (var br = new SolidBrush(Theme.Track))
+                g.FillPath(br, path);
+            using (var path = GaugeCard.RoundRect(new RectangleF(seg * Index + 2, 2, seg - 4, h - 4), (h - 4) / 2))
+            using (var br = new SolidBrush(Theme.Blue))
+                g.FillPath(br, path);
+            using (var f = new Font("Segoe UI", h * 0.46f, FontStyle.Bold, GraphicsUnit.Pixel))
+            using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap })
+                for (int i = 0; i < n; i++)
+                    using (var br = new SolidBrush(i == Index ? Theme.Bg : Theme.Soft))
+                        g.DrawString(Items[i], f, br, new RectangleF(seg * i, 0, seg, h), sf);
         }
     }
 
@@ -808,7 +943,7 @@ namespace SystemMonitor
 
         static string MemText(float mb)
         {
-            return mb >= 1024f ? (mb / 1024f).ToString("0.0") + " ГБ" : ((int)Math.Round(mb)).ToString() + " МБ";
+            return mb >= 1024f ? (mb / 1024f).ToString("0.0") + " " + L.T("gb") : ((int)Math.Round(mb)).ToString() + " " + L.T("mb");
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -836,10 +971,10 @@ namespace SystemMonitor
             })
             {
                 using (var br = new SolidBrush(Theme.Soft))
-                    g.DrawString("ТОП ПРОЦЕССОВ", fTitle, br, new RectangleF(pad, 12 * u, 200 * u, 22 * u), near);
+                    g.DrawString(L.T("proc.title"), fTitle, br, new RectangleF(pad, 12 * u, 200 * u, 22 * u), near);
 
                 // вкладки
-                string t1 = "CPU", t2 = "ПАМЯТЬ";
+                string t1 = "CPU", t2 = L.T("proc.tab.mem");
                 float w2 = g.MeasureString(t2, fTab).Width + 6 * u, w1 = g.MeasureString(t1, fTab).Width + 6 * u;
                 float th = 22 * u, ty = 12 * u;
                 tabMem = new RectangleF(Width - pad - w2 - 8 * u, ty, w2 + 8 * u, th);
@@ -865,7 +1000,7 @@ namespace SystemMonitor
                 if (data == null || (ByCpu && !data.CpuReady) || list == null || list.Count == 0)
                 {
                     using (var br = new SolidBrush(Theme.Muted))
-                        g.DrawString("Собираю данные…", fRow, br, new RectangleF(0, 40 * u, Width, 120 * u), mid);
+                        g.DrawString(L.T("proc.wait"), fRow, br, new RectangleF(0, 40 * u, Width, 120 * u), mid);
                     return;
                 }
 
@@ -912,6 +1047,7 @@ namespace SystemMonitor
         readonly float s;
         readonly Font fLab, fVal, fX;
         RectangleF closeRect;
+        ToolStripItem miOpen, miClose;
 
         public MiniForm(float scale)
         {
@@ -931,8 +1067,8 @@ namespace SystemMonitor
                 Region = new Region(p);
 
             var menu = new ContextMenuStrip();
-            menu.Items.Add("Открыть главное окно", null, delegate { if (OpenMainRequested != null) OpenMainRequested(this, EventArgs.Empty); });
-            menu.Items.Add("Закрыть мини-окно", null, delegate { if (CloseRequested != null) CloseRequested(this, EventArgs.Empty); });
+            miOpen = menu.Items.Add(L.T("mini.open"), null, delegate { if (OpenMainRequested != null) OpenMainRequested(this, EventArgs.Empty); });
+            miClose = menu.Items.Add(L.T("mini.close"), null, delegate { if (CloseRequested != null) CloseRequested(this, EventArgs.Empty); });
             ContextMenuStrip = menu;
         }
 
@@ -946,6 +1082,13 @@ namespace SystemMonitor
                 cp.ExStyle |= 0x80;   // WS_EX_TOOLWINDOW: не показывать в Alt+Tab
                 return cp;
             }
+        }
+
+        public void UpdateTexts()
+        {
+            miOpen.Text = L.T("mini.open");
+            miClose.Text = L.T("mini.close");
+            Invalidate();
         }
 
         public void SetData(Snapshot snap)
@@ -1053,6 +1196,9 @@ namespace SystemMonitor
         bool shownOnce;
         volatile bool miniOn;
         MiniForm mini;
+        ToolStripItem trayOpen, trayMini, trayExit;
+        Label head1, head2, langLabel;
+        SegmentedControl langCtl;
         string lastStatus = "", lastTip = "";
         readonly List<Control> settingControls = new List<Control>();
         readonly Dictionary<string, ToggleSwitch> switches = new Dictionary<string, ToggleSwitch>();
@@ -1087,19 +1233,20 @@ namespace SystemMonitor
             fHint = new Font("Segoe UI", 15 * s, FontStyle.Regular, GraphicsUnit.Pixel);
 
             settings = Settings.Load();
+            L.Set(settings.Lang);
             sensors = new SensorReader();
 
-            cpu = new GaugeCard { Title = "ПРОЦЕССОР", Unit = "°C", Max = 110, Stops = Theme.TempStops };
-            ram = new GaugeCard { Title = "ПАМЯТЬ", Unit = "% ЗАНЯТО", Max = 100, Stops = Theme.RamStops };
+            cpu = new GaugeCard { Title = "", Unit = "°C", Max = 110, Stops = Theme.TempStops };
+            ram = new GaugeCard { Title = "", Unit = "", Max = 100, Stops = Theme.RamStops };
             freq = new GaugeCard
             {
-                Title = "ЧАСТОТА CPU", Unit = "ГГц", Max = freqMax, Stops = Theme.FreqStops, StopsAreFraction = true,
+                Title = "", Unit = "", Max = freqMax, Stops = Theme.FreqStops, StopsAreFraction = true,
                 Format = delegate (float v) { return (v / 1000f).ToString("0.0"); }
             };
-            gpu = new GaugeCard { Title = "ВИДЕОКАРТА", Unit = "°C", Max = 110, Stops = Theme.TempStops };
-            disk = new GaugeCard { Title = "ДИСК", Unit = "°C", Max = 90, Stops = Theme.DiskStops };
-            fan = new GaugeCard { Title = "ВЕНТИЛЯТОР", Unit = "об/мин", Max = fanMax, Stops = Theme.FanStops, StopsAreFraction = true };
-            batt = new GaugeCard { Title = "БАТАРЕЯ", Unit = "% ЗАРЯДА", Max = 100, Stops = Theme.BattStops };
+            gpu = new GaugeCard { Title = "", Unit = "°C", Max = 110, Stops = Theme.TempStops };
+            disk = new GaugeCard { Title = "", Unit = "°C", Max = 90, Stops = Theme.DiskStops };
+            fan = new GaugeCard { Title = "", Unit = "", Max = fanMax, Stops = Theme.FanStops, StopsAreFraction = true };
+            batt = new GaugeCard { Title = "", Unit = "", Max = 100, Stops = Theme.BattStops };
             cardCtrls = new[] { cpu, ram, freq, gpu, disk, fan, batt };
             foreach (var c in cardCtrls) Controls.Add(c);
             procCard = new ProcessCard();
@@ -1113,9 +1260,9 @@ namespace SystemMonitor
 
             // значок в трее
             var menu = new ContextMenuStrip();
-            menu.Items.Add("Открыть", null, delegate { RestoreFromTray(); });
-            menu.Items.Add("Мини-окно", null, delegate { ToggleMiniFromMenu(); });
-            menu.Items.Add("Выход", null, delegate { exiting = true; Close(); });
+            trayOpen = menu.Items.Add("", null, delegate { RestoreFromTray(); });
+            trayMini = menu.Items.Add("", null, delegate { ToggleMiniFromMenu(); });
+            trayExit = menu.Items.Add("", null, delegate { exiting = true; Close(); });
             tray = new NotifyIcon { Text = "System Monitor", ContextMenuStrip = menu, Visible = settings.Tray };
             tray.Icon = Icon ?? SystemIcons.Application;
             tray.MouseClick += delegate (object o, MouseEventArgs ev)
@@ -1124,6 +1271,7 @@ namespace SystemMonitor
             };
 
             TopMost = settings.TopMost;
+            ApplyTexts();
             ApplyLayout();
             // PREVIEW_HOOK
 
@@ -1145,34 +1293,54 @@ namespace SystemMonitor
         void BuildSettingsControls()
         {
             string[] keys = { "Cpu", "Ram", "Freq", "Gpu", "Disk", "Fan", "Battery", "Procs", "Tray", "TopMost", "Mini" };
-            string[] labels =
-            {
-                "Процессор: температура", "Память", "Частота и мощность CPU", "Видеокарта: температура и нагрузка",
-                "Диск: температура", "Вентилятор", "Батарея и зарядка", "Топ-5 процессов", "Значок в трее", "Поверх всех окон", "Мини-окно: CPU, GPU, RAM"
-            };
             int margin = (int)(20 * s), cw = (int)(360 * s);
 
-            Action<string, int> heading = delegate (string text, int y)
+            Func<int, Label> heading = delegate (int y)
             {
                 var l = new Label
                 {
-                    Text = text, ForeColor = Theme.Muted, BackColor = Theme.Bg, AutoSize = false,
+                    ForeColor = Theme.Muted, BackColor = Theme.Bg, AutoSize = false,
                     Font = new Font("Segoe UI", 12 * s, FontStyle.Bold, GraphicsUnit.Pixel),
                     Bounds = new Rectangle(margin, y, cw, (int)(20 * s)), Visible = false
                 };
                 Controls.Add(l);
                 settingControls.Add(l);
+                return l;
             };
 
-            heading("ПОКАЗЫВАТЬ КАРТОЧКИ", (int)(76 * s));
+            // язык интерфейса
+            langLabel = new Label
+            {
+                ForeColor = Theme.Soft, BackColor = Theme.Bg, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft,
+                Font = new Font("Segoe UI", 13 * s, FontStyle.Regular, GraphicsUnit.Pixel),
+                Bounds = new Rectangle(margin, (int)(74 * s), (int)(120 * s), (int)(28 * s)), Visible = false
+            };
+            Controls.Add(langLabel);
+            settingControls.Add(langLabel);
+            langCtl = new SegmentedControl
+            {
+                Items = new[] { "", "English", "Русский" }, Visible = false,
+                Index = settings.Lang == "en" ? 1 : (settings.Lang == "ru" ? 2 : 0),
+                Bounds = new Rectangle(margin + cw - (int)(240 * s), (int)(74 * s), (int)(240 * s), (int)(28 * s))
+            };
+            langCtl.IndexChanged += delegate
+            {
+                settings.Lang = langCtl.Index == 1 ? "en" : (langCtl.Index == 2 ? "ru" : "auto");
+                settings.Save();
+                ApplyLanguage();
+            };
+            Controls.Add(langCtl);
+            settingControls.Add(langCtl);
+
+            head1 = heading((int)(120 * s));
             for (int i = 0; i < keys.Length; i++)
             {
-                int y = i < 8 ? 104 + i * 34 : 414 + (i - 8) * 34;
-                if (i == 8) heading("ПРОЧЕЕ", (int)(386 * s));
+                int y = i < 8 ? 148 + i * 34 : 458 + (i - 8) * 34;
+                if (i == 8) head2 = heading((int)(430 * s));
 
                 var sw = new ToggleSwitch
                 {
-                    Label = labels[i], Visible = false,
+                    Visible = false,
                     Bounds = new Rectangle(margin, (int)(y * s), cw, (int)(24 * s))
                 };
                 string key = keys[i];
@@ -1187,6 +1355,39 @@ namespace SystemMonitor
                 settingControls.Add(sw);
                 switches[key] = sw;
             }
+        }
+
+        // подписи карточек и настроек на выбранном языке
+        void ApplyTexts()
+        {
+            cpu.Title = L.T("title.cpu");
+            ram.Title = L.T("title.ram"); ram.Unit = L.T("unit.ram");
+            freq.Title = L.T("title.freq"); freq.Unit = L.T("unit.freq");
+            gpu.Title = L.T("title.gpu");
+            disk.Title = L.T("title.disk");
+            fan.Title = L.T("title.fan"); fan.Unit = L.T("unit.fan");
+            batt.Title = L.T("title.batt"); batt.Unit = L.T("unit.batt");
+            foreach (var kv in switches) { kv.Value.Label = L.T("set." + kv.Key); kv.Value.Invalidate(); }
+            head1.Text = L.T("set.head1");
+            head2.Text = L.T("set.head2");
+            langLabel.Text = L.T("set.lang");
+            langCtl.Items[0] = L.T("lang.auto");
+            langCtl.Invalidate();
+            trayOpen.Text = L.T("tray.open");
+            trayMini.Text = L.T("tray.mini");
+            trayExit.Text = L.T("tray.exit");
+        }
+
+        void ApplyLanguage()
+        {
+            L.Set(settings.Lang);
+            ApplyTexts();
+            if (mini != null) mini.UpdateTexts();
+            lastStatus = "";
+            Refresh2();
+            foreach (var c in cardCtrls) c.Invalidate();
+            procCard.Invalidate();
+            Invalidate();
         }
 
         void OnSettingChanged(string key)
@@ -1249,7 +1450,7 @@ namespace SystemMonitor
             }
 
             int width = Math.Max((int)(margin * 2 + gridW), (int)(400 * s));
-            int height = Math.Max(yy + (int)footer, (int)((settingsOpen ? 580 : 220) * s));
+            int height = Math.Max(yy + (int)footer, (int)((settingsOpen ? 620 : 220) * s));
             ClientSize = new Size(width, height);
             if (Right > wa.Right) Left = Math.Max(wa.Left, wa.Right - Width);
             if (Bottom > wa.Bottom) Top = Math.Max(wa.Top, wa.Bottom - Height);
@@ -1386,7 +1587,7 @@ namespace SystemMonitor
             if (d.CpuTemp.HasValue) parts.Add(string.Format("CPU {0:0} °C", d.CpuTemp.Value));
             if (d.GpuTemp.HasValue) parts.Add(string.Format("GPU {0:0} °C", d.GpuTemp.Value));
             parts.Add(string.Format("RAM {0:0} %", d.RamPercent));
-            if (d.CpuClockMhz.HasValue) parts.Add(string.Format("{0:0.0} ГГц", d.CpuClockMhz.Value / 1000f));
+            if (d.CpuClockMhz.HasValue) parts.Add(string.Format("{0:0.0} {1}", d.CpuClockMhz.Value / 1000f, L.T("ghz")));
             string tip = string.Join(" · ", parts.ToArray());
             if (tip.Length > 63) tip = tip.Substring(0, 63);
             if (tip != lastTip) { lastTip = tip; try { tray.Text = tip; } catch (Exception) { } }
@@ -1449,7 +1650,7 @@ namespace SystemMonitor
             if (!windowActive) return;   // окно скрыто: карточки не трогаем
 
             cpu.SetData(d.CpuTemp, d.CpuName);
-            ram.SetData(d.RamPercent, string.Format("{0:0.0} / {1:0.0} ГБ", d.RamUsedGb, d.RamTotalGb));
+            ram.SetData(d.RamPercent, string.Format("{0:0.0} / {1:0.0} {2}", d.RamUsedGb, d.RamTotalGb, L.T("gb")));
 
             if (d.CpuClockMhz.HasValue)
             {
@@ -1457,23 +1658,23 @@ namespace SystemMonitor
                 freq.Max = freqMax;
             }
             freq.SetData(d.CpuClockMhz, d.CpuPower.HasValue
-                ? string.Format("Мощность процессора: {0:0.0} Вт", d.CpuPower.Value)
-                : "Мощность процессора: нет данных");
+                ? string.Format(L.T("sub.power"), d.CpuPower.Value)
+                : L.T("sub.power.none"));
 
             gpu.SetData(d.GpuTemp, d.GpuName,
-                d.GpuLoad.HasValue ? "Загрузка: " + Pct(d.GpuLoad) + " %" : "");
+                d.GpuLoad.HasValue ? string.Format(L.T("sub.load"), Pct(d.GpuLoad)) : "");
 
             disk.SetData(d.DiskTemp, d.DiskName,
-                d.DiskUsed.HasValue ? "Занято: " + Pct(d.DiskUsed) + " %" : "");
+                d.DiskUsed.HasValue ? string.Format(L.T("sub.used"), Pct(d.DiskUsed)) : "");
 
             if (d.FanRpm.HasValue)
             {
                 fanMax = Math.Max(fanMax, (float)Math.Ceiling(d.FanRpm.Value / 1000f) * 1000f);
                 fan.Max = fanMax;
             }
-            fan.SetData(d.FanRpm, string.IsNullOrEmpty(d.FanName) ? "Датчик вентилятора не найден" : d.FanName);
+            fan.SetData(d.FanRpm, string.IsNullOrEmpty(d.FanName) ? L.T("sub.fan.none") : d.FanName);
 
-            batt.SetData(d.BattPercent, d.BattState);
+            batt.SetData(d.BattPercent, BattText(d));
             procCard.SetData(procs);
             frame.Start();   // анимация сама остановится, когда всё доедет
 
@@ -1486,15 +1687,36 @@ namespace SystemMonitor
             }
         }
 
+        static string BattText(Snapshot d)
+        {
+            switch (d.BattKind)
+            {
+                case 1: return L.T("batt.none");
+                case 2: return L.T("batt.nodata");
+                case 3: return L.T("batt.charging");
+                case 4: return L.T("batt.full");
+                case 5: return L.T("batt.plugged");
+                case 6:
+                    {
+                        string txt = L.T("batt.onbatt");
+                        if (d.BattRemainSec > 0)
+                            txt += string.Format(L.T("batt.left"), d.BattRemainSec / 3600, (d.BattRemainSec % 3600) / 60);
+                        return txt;
+                    }
+                case 7: return L.T("batt.err");
+            }
+            return "";
+        }
+
         string StatusText(out bool ok)
         {
             var d = data;
             ok = sensors.Ok;
-            string text = ok ? "Датчики работают" : sensors.Error;
+            string text = ok ? L.T("status.ok") : string.Format(L.T("sensors.fail"), sensors.Error);
             if (ok && d != null && d.CpuTemp == null && (settings.Cpu || settings.Freq))
             {
                 ok = false;
-                text = "Нет температуры CPU: установите драйвер PawnIO (Установить_драйвер.bat)";
+                text = L.T("status.nocpu");
             }
             return text;
         }
@@ -1513,7 +1735,7 @@ namespace SystemMonitor
             if (settingsOpen)
                 using (var br = new SolidBrush(Theme.Muted))
                 using (var sf = new StringFormat { Alignment = StringAlignment.Far })
-                    g.DrawString("НАСТРОЙКИ", fStatus, br,
+                    g.DrawString(L.T("set.title"), fStatus, br,
                         new RectangleF(0, 25 * s, gear.Left - 14 * s, 24 * s), sf);
 
             bool anyCard = settings.Procs;
@@ -1521,7 +1743,7 @@ namespace SystemMonitor
             if (!anyCard && !settingsOpen)
                 using (var br = new SolidBrush(Theme.Muted))
                 using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-                    g.DrawString("Нет включённых карточек.\nОткройте настройки в правом верхнем углу.", fHint, br,
+                    g.DrawString(L.T("hint.none"), fHint, br,
                         new RectangleF(0, 80 * s, ClientSize.Width, 120 * s), sf);
 
             bool ok;
